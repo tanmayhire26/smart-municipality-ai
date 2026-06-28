@@ -45,3 +45,11 @@ Thumbs.db
 
 vite.config.*.timestamp*
 .env
+
+# Python virtual environment & cache
+apps/ai-service/venv/
+__pycache__/
+*.pyc
+
+# Local uploads
+uploads/

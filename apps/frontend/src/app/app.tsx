@@ -227,10 +227,19 @@ export function App() {
           )}
           {activeUser?.wardNumber && <span style={{ opacity: 0.8 }}>| Ward {activeUser.wardNumber}</span>}
         </div>
-        <div>
+        <div style={{ display: 'flex', gap: '8px' }}>
           <button className="demo-controls-button" onClick={() => setDemoPanelOpen(!demoPanelOpen)}>
             Demo Console
           </button>
+          {activeUser && (
+            <button 
+              className="demo-controls-button" 
+              onClick={handleLogout}
+              style={{ background: 'rgba(239, 68, 68, 0.2)', borderColor: 'rgba(239, 68, 68, 0.4)', color: '#f87171' }}
+            >
+              Log Out
+            </button>
+          )}
         </div>
       </div>
 
@@ -240,7 +249,7 @@ export function App() {
         activeUser={activeUser}
         setActiveUser={(user) => {
           if (user) {
-            handleLoginSuccess(`mock-jwt-token.${Buffer.from(JSON.stringify({ id: user.id, role: user.role })).toString('base64')}`, user);
+            handleLoginSuccess(`mock-jwt-token.${btoa(JSON.stringify({ id: user.id, role: user.role }))}`, user);
           } else {
             handleLogout();
           }

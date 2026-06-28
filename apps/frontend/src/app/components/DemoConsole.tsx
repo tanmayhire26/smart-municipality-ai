@@ -1,5 +1,5 @@
 import React from 'react';
-import { Settings, Sparkles, RotateCw } from 'lucide-react';
+import { Settings, Sparkles, RotateCw, LogOut } from 'lucide-react';
 import { DemoUser, BackendStatuses } from '../types';
 
 interface DemoConsoleProps {
@@ -39,6 +39,16 @@ export function DemoConsole({
         </button>
       </div>
       
+      {activeUser && (
+        <button 
+          className="btn btn-secondary btn-small" 
+          onClick={() => setActiveUser(null)} 
+          style={{ width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px', height: '32px', marginBottom: '8px', background: 'rgba(239, 68, 68, 0.1)', borderColor: 'rgba(239, 68, 68, 0.3)', color: '#f87171' }}
+        >
+          <LogOut size={12} /> Log Out Current Session
+        </button>
+      )}
+
       <div style={{ fontSize: '11px', color: 'var(--text-secondary)' }}>
         {activeUser 
           ? 'Switch roles instantly to simulate complaints lifecycle:' 

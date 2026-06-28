@@ -35,6 +35,7 @@ class ComplaintRequest(BaseModel):
     description: str
     category: str
     file_urls: list = []
+    worker_notes: str = None
 
 @app.get("/")
 def read_root():
@@ -63,7 +64,8 @@ def verify_complaint(req: ComplaintRequest):
             title=req.title,
             description=req.description,
             category=req.category,
-            file_urls=req.file_urls
+            file_urls=req.file_urls,
+            worker_notes=req.worker_notes
         )
         return result
     except Exception as e:

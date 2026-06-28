@@ -1,0 +1,79 @@
+{
+  "categories": {
+    "Sewerage & Drainage": {
+      "base_cost_inr": 8000,
+      "cost_multiplier_high_severity": 2.5,
+      "base_man_hours": 8,
+      "equipment": ["Suction Machine", "Safety Harnesses", "Gas Detectors"],
+      "protocols": [
+        "Gas detection check must be performed before entry.",
+        "Ensure barricading of the manhole area.",
+        "Deploy suction machine for block clearing."
+      ]
+    },
+    "Water Supply leakage": {
+      "base_cost_inr": 4500,
+      "cost_multiplier_high_severity": 2.0,
+      "base_man_hours": 6,
+      "equipment": ["Leak Detectors", "Excavator (JCB)", "Replacement Pipes", "Welding Kit"],
+      "protocols": [
+        "Locate main valve to isolate the leakage zone.",
+        "Excavate safely to expose the damaged pipeline.",
+        "Replace section or weld the leakage point and test pressure."
+      ]
+    },
+    "Roads & Potholes": {
+      "base_cost_inr": 12000,
+      "cost_multiplier_high_severity": 3.0,
+      "base_man_hours": 12,
+      "equipment": ["Road Roller", "Asphalt Mixer", "Tar Spraying Machine"],
+      "protocols": [
+        "Setup traffic diversion signs.",
+        "Excavate loose gravel and level the pothole bed.",
+        "Pour asphalt mix, compact with roller, and seal edges."
+      ]
+    },
+    "Streetlights & Electricity": {
+      "base_cost_inr": 3000,
+      "cost_multiplier_high_severity": 1.8,
+      "base_man_hours": 3,
+      "equipment": ["Hydraulic Ladder Truck", "Insulated Tools", "Multimeter", "LED Bulbs"],
+      "protocols": [
+        "Switch off power line before ladder ascent.",
+        "Check fuse box and electrical continuity.",
+        "Replace damaged bulb/cabling and restore line."
+      ]
+    },
+    "Garbage & Sanitation": {
+      "base_cost_inr": 2500,
+      "cost_multiplier_high_severity": 1.5,
+      "base_man_hours": 4,
+      "equipment": ["Dumper Truck", "Disinfectant Sprayers", "Shovels"],
+      "protocols": [
+        "Collect accumulated garbage from transit bins.",
+        "Spray disinfectant to prevent vector breeding.",
+        "Ensure complete clearance and log weight at dump yard."
+      ]
+    },
+    "Encroachments": {
+      "base_cost_inr": 15000,
+      "cost_multiplier_high_severity": 2.0,
+      "base_man_hours": 16,
+      "equipment": ["JCB Demolition Crane", "Security Personnel Vehicle"],
+      "protocols": [
+        "Cross-verify land boundaries with town planning maps.",
+        "Issue written notice with 24-48 hour buffer.",
+        "Conduct demolition drive with adequate police protection."
+      ]
+    }
+  },
+  "default_fallback": {
+    "base_cost_inr": 5000,
+    "base_man_hours": 8,
+    "equipment": ["Standard Tool Kit"],
+    "protocols": [
+      "Conduct visual inspection upon site arrival.",
+      "Submit report to the ward engineer."
+    ]
+  }
+}

@@ -95,6 +95,15 @@ export class Complaint {
   @Column('text', { nullable: true })
   aiSeverity: string;
 
+  @Column('text', { nullable: true })
+  aiEstimatedCost: string;
+
+  @Column('text', { nullable: true })
+  aiEstimatedManHours: string;
+
+  @Column({ type: 'boolean', default: false })
+  isAiThinking: boolean;
+
   // Dates
   @Column({ nullable: true, type: 'timestamp' })
   eta: Date;

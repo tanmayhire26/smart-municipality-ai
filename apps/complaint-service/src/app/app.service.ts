@@ -132,10 +132,14 @@ export class AppService implements OnModuleInit {
     return savedComplaint;
   }
 
-  private async runAiVerification(complaintId: string, title: string, description: string, category: string, photos: string[], documents: any[]) {
-    this.logger.log(`Running AI verification for complaint: ${complaintId}`);
+  private async runAiVerification(complaintId: string, title: string, description: string, category: string, photos: string[], documents: any[], workerNotes?: string) {
+    this.logger.log(`Running AI verification/estimation for complaint: ${complaintId}`);
     const complaint = await this.complaintRepository.findOne({ where: { id: complaintId } });
     if (!complaint) return;
+
+    // Set thinking state
+    complaint.isAiThinking = true;
+    await this.complaintRepository.save(complaint);
 
     try {
       const fileUrls = [...(photos || []), ...(documents || []).map(d => d.url)];
@@ -143,7 +147,8 @@ export class AppService implements OnModuleInit {
         title,
         description,
         category,
-        file_urls: fileUrls
+        file_urls: fileUrls,
+        worker_notes: workerNotes
       });
 
       if (aiResult) {
@@ -151,52 +156,77 @@ export class AppService implements OnModuleInit {
         complaint.aiSummary = aiResult.summary;
         complaint.aiSuggestedAction = aiResult.suggested_action;
         complaint.aiSeverity = aiResult.severity || 'medium';
+        complaint.aiEstimatedCost = aiResult.estimated_cost || '₹5,000';
+        complaint.aiEstimatedManHours = aiResult.estimated_man_hours || '8 hours';
         
-        if (aiResult.is_genuine) {
-          complaint.status = ComplaintStatus.AI_VERIFIED;
-          await this.complaintRepository.save(complaint);
-          await this.logHistory(
-            complaint.id,
-            ComplaintStatus.AI_VERIFYING,
-            ComplaintStatus.AI_VERIFIED,
-            'SYSTEM-AI',
-            'AI Verification Engine',
-            'SYSTEM',
-            `AI verified complaint as genuine (Confidence: ${(aiResult.confidence * 100).toFixed(0)}%, Severity: ${(aiResult.severity || 'medium').toUpperCase()}). Summary: ${aiResult.summary}`
-          );
+        if (complaint.status === ComplaintStatus.AI_VERIFYING) {
+          if (aiResult.is_genuine) {
+            complaint.status = ComplaintStatus.AI_VERIFIED;
+            await this.complaintRepository.save(complaint);
+            await this.logHistory(
+              complaint.id,
+              ComplaintStatus.AI_VERIFYING,
+              ComplaintStatus.AI_VERIFIED,
+              'SYSTEM-AI',
+              'AI Verification Engine',
+              'SYSTEM',
+              `AI verified complaint as genuine (Confidence: ${(aiResult.confidence * 100).toFixed(0)}%, Severity: ${(aiResult.severity || 'medium').toUpperCase()}). Summary: ${aiResult.summary}`
+            );
+          } else {
+            complaint.status = ComplaintStatus.AI_REJECTED;
+            await this.complaintRepository.save(complaint);
+            await this.logHistory(
+              complaint.id,
+              ComplaintStatus.AI_VERIFYING,
+              ComplaintStatus.AI_REJECTED,
+              'SYSTEM-AI',
+              'AI Verification Engine',
+              'SYSTEM',
+              `AI flagged complaint as non-genuine/spam. Summary: ${aiResult.summary}`
+            );
+          }
         } else {
-          complaint.status = ComplaintStatus.AI_REJECTED;
           await this.complaintRepository.save(complaint);
           await this.logHistory(
             complaint.id,
-            ComplaintStatus.AI_VERIFYING,
-            ComplaintStatus.AI_REJECTED,
+            complaint.status,
+            complaint.status,
             'SYSTEM-AI',
             'AI Verification Engine',
             'SYSTEM',
-            `AI flagged complaint as non-genuine/spam. Summary: ${aiResult.summary}`
+            `AI updated estimates based on worker notes. New cost: ${complaint.aiEstimatedCost}, man-hours: ${complaint.aiEstimatedManHours}.`
           );
         }
       }
     } catch (error) {
-      this.logger.error(`AI verification failed for ${complaintId}: ${(error as Error).message}`);
+      this.logger.error(`AI verification/refinement failed for ${complaintId}: ${(error as Error).message}`);
       
-      // Fallback: mark as AI_VERIFIED anyway to allow manual flow in MVP if AI service fails/offline
-      complaint.status = ComplaintStatus.AI_VERIFIED;
-      complaint.aiConfidence = 1.0;
-      complaint.aiSummary = 'AI offline. Defaulting to manual verification.';
-      complaint.aiSuggestedAction = 'Proceed with Chief Officer inspection.';
-      complaint.aiSeverity = 'medium';
-      await this.complaintRepository.save(complaint);
-      await this.logHistory(
-        complaint.id,
-        ComplaintStatus.AI_VERIFYING,
-        ComplaintStatus.AI_VERIFIED,
-        'SYSTEM-AI',
-        'AI Verification Engine',
-        'SYSTEM',
-        'AI service communication failed. Fallback: marked as verified.'
-      );
+      if (complaint.status === ComplaintStatus.AI_VERIFYING) {
+        complaint.status = ComplaintStatus.AI_VERIFIED;
+        complaint.aiConfidence = 1.0;
+        complaint.aiSummary = 'AI offline. Defaulting to manual verification.';
+        complaint.aiSuggestedAction = 'Proceed with Chief Officer inspection.';
+        complaint.aiSeverity = 'medium';
+        complaint.aiEstimatedCost = '₹5,000 (Default)';
+        complaint.aiEstimatedManHours = '8 hours (Default)';
+        await this.complaintRepository.save(complaint);
+        await this.logHistory(
+          complaint.id,
+          ComplaintStatus.AI_VERIFYING,
+          ComplaintStatus.AI_VERIFIED,
+          'SYSTEM-AI',
+          'AI Verification Engine',
+          'SYSTEM',
+          'AI service communication failed. Fallback: marked as verified.'
+        );
+      }
+    } finally {
+      // Clear thinking state
+      const finalComplaint = await this.complaintRepository.findOne({ where: { id: complaintId } });
+      if (finalComplaint) {
+        finalComplaint.isAiThinking = false;
+        await this.complaintRepository.save(finalComplaint);
+      }
     }
   }
 
@@ -288,6 +318,11 @@ export class AppService implements OnModuleInit {
       'WORKER',
       `Site investigation completed. Notes: ${notes}`
     );
+
+    // Trigger AI estimation update based on worker notes (asynchronously in background)
+    this.runAiVerification(saved.id, saved.title, saved.description, saved.category, saved.photos, saved.documents, notes).catch(err => {
+      this.logger.error(`AI refinement failed for complaint ${saved.id}: ${err.message}`);
+    });
 
     return saved;
   }

@@ -33,6 +33,9 @@ export interface Complaint {
   aiSeverity?: string;
   aiSummary?: string;
   aiSuggestedAction?: string;
+  aiEstimatedCost?: string;
+  aiEstimatedManHours?: string;
+  isAiThinking?: boolean;
   nagarsevakId?: string;
   nagarsevakName?: string;
   nagarsevakRating?: number;
@@ -50,13 +53,12 @@ export interface Complaint {
 export interface HistoryItem {
   id: string;
   complaintId: string;
-  status: string;
-  actionTaken: string;
-  performedBy: string;
-  performedByName: string;
-  notes?: string;
-  photos?: string[];
-  documents?: any[];
+  fromStatus?: string;
+  toStatus: string;
+  actorId?: string;
+  actorName?: string;
+  actorRole?: string;
+  comment?: string;
   createdAt: string;
 }
 

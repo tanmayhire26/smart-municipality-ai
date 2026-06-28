@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { 
   FolderClosed, Sparkles, FileText, Upload, RotateCw, 
   AlertTriangle, Star, CheckCircle, Clock 
@@ -36,6 +36,19 @@ export function ComplaintDetailPage({
   const [resolutionNotes, setResolutionNotes] = useState('');
   const [nagarsevakRating, setNagarsevakRating] = useState(5);
   const [hasRated, setHasRated] = useState(false);
+
+  // Poll details while AI is thinking/verifying in the background
+  useEffect(() => {
+    let interval: any = null;
+    if (complaint.isAiThinking || complaint.status === 'AI_VERIFYING') {
+      interval = setInterval(() => {
+        onRefreshDetails(complaint.id);
+      }, 2000); // Poll every 2 seconds
+    }
+    return () => {
+      if (interval) clearInterval(interval);
+    };
+  }, [complaint.id, complaint.isAiThinking, complaint.status, onRefreshDetails]);
 
   if (!activeUser) return null;
 
@@ -240,7 +253,12 @@ export function ComplaintDetailPage({
         </div>
 
         {/* AI verification details */}
-        {complaint.aiConfidence && (
+        {complaint.isAiThinking || complaint.status === 'AI_VERIFYING' ? (
+          <div style={{ border: '1px solid rgba(139, 92, 246, 0.3)', background: 'rgba(139, 92, 246, 0.05)', padding: '16px', borderRadius: '8px', marginBottom: '16px', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '10px' }}>
+            <RotateCw size={18} className="animate-spin" style={{ color: '#c084fc' }} />
+            <span style={{ fontSize: '14px', color: '#c084fc', fontWeight: 'bold' }}>AI Engine is thinking & estimating cost/labor...</span>
+          </div>
+        ) : complaint.aiConfidence ? (
           <div style={{ border: '1px solid rgba(139, 92, 246, 0.3)', background: 'rgba(139, 92, 246, 0.05)', padding: '12px', borderRadius: '8px', marginBottom: '16px', fontSize: '13px' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '6px', color: '#c084fc', fontWeight: 'bold', marginBottom: '4px' }}>
               <Sparkles size={14} /> AI Verification Engine Feedback
@@ -256,8 +274,14 @@ export function ComplaintDetailPage({
             )}
             <div style={{ marginTop: '4px' }}>AI Summary: <em>{complaint.aiSummary}</em></div>
             <div style={{ marginTop: '2px' }}>Suggested Action: <em>{complaint.aiSuggestedAction}</em></div>
+            {complaint.aiEstimatedCost && (
+              <div style={{ marginTop: '4px' }}>Estimated Cost: <strong style={{ color: '#10b981' }}>{complaint.aiEstimatedCost}</strong></div>
+            )}
+            {complaint.aiEstimatedManHours && (
+              <div style={{ marginTop: '4px' }}>Estimated Labor Man-Hours: <strong style={{ color: '#06b6d4' }}>{complaint.aiEstimatedManHours}</strong></div>
+            )}
           </div>
-        )}
+        ) : null}
 
         {/* DMS Layout */}
         <h4 style={{ marginBottom: '10px', fontSize: '16px', borderBottom: '1px solid var(--glass-border)', paddingBottom: '4px', marginTop: '24px' }}>
@@ -408,7 +432,7 @@ export function ComplaintDetailPage({
                       size={20} 
                       style={{ cursor: 'pointer', color: stars <= nagarsevakRating ? '#fbbf24' : 'var(--text-muted)' }} 
                       fill={stars <= nagarsevakRating ? '#fbbf24' : 'none'}
-                      onClick={() => setRegVoterId && setNagarsevakRating(stars)}
+                      onClick={() => setNagarsevakRating(stars)}
                     />
                   ))}
                 </div>
@@ -426,13 +450,13 @@ export function ComplaintDetailPage({
               <span className={`timeline-marker ${idx === 0 ? 'active' : ''}`} />
               <div className="timeline-content">
                 <div style={{ display: 'flex', justifyContent: 'space-between', fontWeight: 'bold', fontSize: '12px' }}>
-                  <span>{item.actionTaken}</span>
+                  <span>{item.toStatus.replace(/_/g, ' ')}</span>
                   <span style={{ color: 'var(--text-muted)' }}>{new Date(item.createdAt).toLocaleTimeString()}</span>
                 </div>
                 <div style={{ fontSize: '11px', color: 'var(--text-secondary)', marginTop: '2px' }}>
-                  Status: <strong>{item.status.replace(/_/g, ' ')}</strong> | Actor: <strong>{item.performedByName}</strong>
+                  Actor: <strong>{item.actorName || 'System'} ({item.actorRole || 'System'})</strong>
                 </div>
-                {item.notes && <p style={{ margin: '6px 0 0 0', opacity: 0.9 }}>{item.notes}</p>}
+                {item.comment && <p style={{ margin: '6px 0 0 0', opacity: 0.9 }}>{item.comment}</p>}
               </div>
             </div>
           ))}
