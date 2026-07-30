@@ -35,7 +35,7 @@ export function NewComplaintPage({
   // Input fields
   const [newTitle, setNewTitle] = useState('');
   const [newDesc, setNewDesc] = useState('');
-  const [newCategory, setNewCategory] = useState('Road Encroachment');
+  const [newCategory, setNewCategory] = useState('Roads Maintenance');
   const [newLat, setNewLat] = useState<number>(19.8450);
   const [newLng, setNewLng] = useState<number>(74.0016);
   const [attachedPhotos, setAttachedPhotos] = useState<string[]>([]);
@@ -99,6 +99,9 @@ export function NewComplaintPage({
     } else if (category.includes('Streetlight')) {
       fileUrl = 'https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?q=80&w=400&auto=format&fit=crop';
       fileName = 'dark_streetlight.jpg';
+    } else if (category.includes('Maintenance')) {
+      fileUrl = 'https://images.unsplash.com/photo-1515162305285-0293e4767cc2?q=80&w=400&auto=format&fit=crop';
+      fileName = 'road_maintenance.jpg';
     }
 
     try {
@@ -218,6 +221,7 @@ export function NewComplaintPage({
           <div className="form-group" style={{ margin: 0 }}>
             <label className="form-label">Category *</label>
             <select className="form-select" value={newCategory} onChange={e => setNewCategory(e.target.value)}>
+              <option value="Roads Maintenance">Roads Maintenance</option>
               <option value="Road Encroachment">Road Encroachment</option>
               <option value="Sewerage/Water Pollution">Sewerage/Water Pollution</option>
               <option value="Drainage Overflow">Drainage Overflow</option>

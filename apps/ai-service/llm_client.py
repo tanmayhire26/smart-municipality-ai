@@ -34,18 +34,20 @@ def find_matching_kb_category(category_name, kb):
             return k
             
     # Special mappings
+    if "maintenance" in normalized_name:
+        return "Roads Maintenance"
+    if "encroach" in normalized_name or "construction" in normalized_name:
+        return "Encroachments"
     if "sewer" in normalized_name or "drain" in normalized_name or "pollution" in normalized_name:
         return "Sewerage & Drainage"
+    if "light" in normalized_name or "electr" in normalized_name:
+        return "Streetlights & Electricity"
     if "water" in normalized_name:
         return "Water Supply leakage"
     if "road" in normalized_name or "pothole" in normalized_name or "street" in normalized_name:
         return "Roads & Potholes"
-    if "light" in normalized_name or "electr" in normalized_name:
-        return "Streetlights & Electricity"
     if "garbage" in normalized_name or "sanit" in normalized_name or "clean" in normalized_name:
         return "Garbage & Sanitation"
-    if "encroach" in normalized_name:
-        return "Encroachments"
         
     return None
 

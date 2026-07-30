@@ -33,6 +33,19 @@
         "Pour asphalt mix, compact with roller, and seal edges."
       ]
     },
+    "Roads Maintenance": {
+      "base_cost_inr": 25000,
+      "cost_multiplier_high_severity": 2.0,
+      "base_man_hours": 24,
+      "equipment": ["Asphalt Paver", "Road Roller", "Dumper Truck", "Bitumen Sprayer"],
+      "protocols": [
+        "Conduct initial site survey and damage assessment.",
+        "Setup safety barricades and traffic diversion signage.",
+        "Milling of damaged road surface.",
+        "Apply bitumen tack coat and lay new asphalt layer.",
+        "Roll and compact asphalt to finish grade."
+      ]
+    },
     "Streetlights & Electricity": {
       "base_cost_inr": 3000,
       "cost_multiplier_high_severity": 1.8,
